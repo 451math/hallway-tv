@@ -1,1 +1,714 @@
-{"days":{}}
+{
+ "days": {
+  "2026-12-04": {
+   "name": "Friday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-07": {
+   "name": "Monday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-08": {
+   "name": "Tuesday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:35",
+     "label": "8th Period"
+    },
+    {
+     "s": "9:40",
+     "e": "10:15",
+     "label": "7th Period"
+    },
+    {
+     "s": "10:20",
+     "e": "10:55",
+     "label": "6th Period"
+    },
+    {
+     "s": "11:00",
+     "e": "11:35",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:40",
+     "e": "2:00",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "11:40",
+       "e": "12:00",
+       "label": "Advisory"
+      },
+      {
+       "s": "12:05",
+       "e": "12:30",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:35",
+       "e": "2:00",
+       "label": "Seminar"
+      }
+     ],
+     "HS": [
+      {
+       "s": "11:40",
+       "e": "1:05",
+       "label": "Seminar"
+      },
+      {
+       "s": "1:10",
+       "e": "1:35",
+       "label": "Lunch"
+      },
+      {
+       "s": "1:40",
+       "e": "2:00",
+       "label": "Advisory"
+      }
+     ]
+    },
+    {
+     "s": "2:05",
+     "e": "2:40",
+     "label": "4th Period"
+    },
+    {
+     "s": "2:45",
+     "e": "3:20",
+     "label": "2nd Period"
+    },
+    {
+     "s": "3:25",
+     "e": "4:00",
+     "label": "1st Period"
+    }
+   ]
+  },
+  "2026-12-09": {
+   "name": "Wednesday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-10": {
+   "name": "Thursday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "8th Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "7th Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "6th Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "3rd Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "4th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "2nd Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "1st Period"
+    }
+   ]
+  },
+  "2026-12-11": {
+   "name": "Friday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-14": {
+   "name": "Monday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-15": {
+   "name": "Tuesday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:35",
+     "label": "8th Period"
+    },
+    {
+     "s": "9:40",
+     "e": "10:15",
+     "label": "7th Period"
+    },
+    {
+     "s": "10:20",
+     "e": "10:55",
+     "label": "6th Period"
+    },
+    {
+     "s": "11:00",
+     "e": "11:35",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:40",
+     "e": "2:00",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "11:40",
+       "e": "12:00",
+       "label": "Advisory"
+      },
+      {
+       "s": "12:05",
+       "e": "12:30",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:35",
+       "e": "2:00",
+       "label": "Seminar"
+      }
+     ],
+     "HS": [
+      {
+       "s": "11:40",
+       "e": "1:05",
+       "label": "Seminar"
+      },
+      {
+       "s": "1:10",
+       "e": "1:35",
+       "label": "Lunch"
+      },
+      {
+       "s": "1:40",
+       "e": "2:00",
+       "label": "Advisory"
+      }
+     ]
+    },
+    {
+     "s": "2:05",
+     "e": "2:40",
+     "label": "4th Period"
+    },
+    {
+     "s": "2:45",
+     "e": "3:20",
+     "label": "2nd Period"
+    },
+    {
+     "s": "3:25",
+     "e": "4:00",
+     "label": "1st Period"
+    }
+   ]
+  },
+  "2026-12-16": {
+   "name": "Wednesday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "1st Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "2nd Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "3rd Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "4th Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "6th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "7th Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "8th Period"
+    }
+   ]
+  },
+  "2026-12-17": {
+   "name": "Thursday schedule",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:45",
+     "label": "8th Period"
+    },
+    {
+     "s": "9:50",
+     "e": "10:35",
+     "label": "7th Period"
+    },
+    {
+     "s": "10:40",
+     "e": "11:25",
+     "label": "6th Period"
+    },
+    {
+     "s": "11:30",
+     "e": "12:15",
+     "label": "3rd Period"
+    },
+    {
+     "s": "12:20",
+     "e": "1:30",
+     "label": "5th Period",
+     "MS": [
+      {
+       "s": "12:20",
+       "e": "12:50",
+       "label": "Lunch"
+      },
+      {
+       "s": "12:55",
+       "e": "1:30",
+       "label": "Advisory"
+      }
+     ],
+     "HS": [
+      {
+       "s": "12:20",
+       "e": "12:55",
+       "label": "Advisory"
+      },
+      {
+       "s": "1:00",
+       "e": "1:30",
+       "label": "Lunch"
+      }
+     ]
+    },
+    {
+     "s": "1:35",
+     "e": "2:20",
+     "label": "4th Period"
+    },
+    {
+     "s": "2:25",
+     "e": "3:10",
+     "label": "2nd Period"
+    },
+    {
+     "s": "3:15",
+     "e": "4:00",
+     "label": "1st Period"
+    }
+   ]
+  }
+ }
+}
