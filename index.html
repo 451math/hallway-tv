@@ -38,6 +38,14 @@ main{flex:1;display:flex;gap:1.8rem;padding-top:1.6rem;min-height:0}
 .count small{font-size:2.6rem;letter-spacing:0;margin-left:.6rem}
 .sub{font-size:2rem;margin-top:.8rem}
 main.splitmode aside{display:none}
+main.alertmode aside{display:none}
+.alert{flex:1;border-radius:1.6rem;padding:3rem 3.6rem;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;font-size:calc(1rem * var(--fit,1))}
+.alert.red{background:#e3262e;color:#fff}
+.alert.yellow{background:#ffcb1f;color:#14183a}
+.alert.blue{background:#1d43d8;color:#fff}
+.alert.green{background:#13803f;color:#fff}
+.alert .atitle{font-size:8.4em;font-weight:700;line-height:1;letter-spacing:-.02em}
+.alert .amsg{font-size:4.2em;line-height:1.15;margin-top:1.4rem;white-space:pre-line}
 #status.split{flex-direction:row;gap:1.6rem}
 .half{flex:1;display:flex;flex-direction:column;border-radius:1.6rem;background:var(--id);color:var(--idink);min-width:0;overflow:hidden}
 .half.ms,.half.hs{--id:#4b505e;--idink:#ffffff}
@@ -99,6 +107,11 @@ header{flex-wrap:wrap;align-items:center;gap:.8rem}
 //   "2026-12-24":{"name":"Winter Break","note":"No school today"}}}
 // A date listed there replaces the built-in schedule below. Dates not listed use the built-in schedule.
 var DATA_URL = "schedule.json";
+// alert.json: a full-screen message that replaces the bell display. Never touched by the Daily Schedule task.
+// {"alert":{"title":"Shelter in place","message":"Stay in your classroom.","color":"red","start":"2026-12-04 15:50","end":"2026-12-04 16:30"}}
+// color: red | yellow | blue | green. start/end are optional, 24-hour local time. {"alert":null} = no alert.
+var ALERT_URL = "alert.json";
+var CHECK_EVERY = 60*1000;   // TVs re-check schedule.json and alert.json this often
 
 /* ---------- BUILT-IN NORMAL SCHEDULES (CSAS 26-27 Official Bell Schedule) ---------- */
 function b(s,e,l){return {s:s,e:e,label:l};}
@@ -117,6 +130,7 @@ var MONTHS = ["January","February","March","April","May","June","July","August",
 var q = {};
 location.search.replace(/^\?/,"").split("&").forEach(function(p){if(!p)return;var kv=p.split("=");q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "));});
 if (q.data) DATA_URL = q.data;
+if (q.alertdata) ALERT_URL = q.alertdata;
 var offsetMs = (parseFloat(q.offset)||0)*1000;   // ?offset=-12 nudges the clock to match the bells
 var simBase = null, realStart = 0;
 function setSim(dateStr,timeStr){
@@ -139,6 +153,39 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 /* ---------- schedule.json overrides ---------- */
 var overrides = {};
 try{overrides = JSON.parse(store("bellboard-overrides")||"{}")||{};}catch(e){overrides={};}
+var ALERT=null;
+try{ALERT=JSON.parse(store("bellboard-alert")||"null");}catch(e){ALERT=null;}
+function loadAlert(){
+  if(!ALERT_URL)return;
+  var x=new XMLHttpRequest();
+  x.open("GET",ALERT_URL+(ALERT_URL.indexOf("?")<0?"?":"&")+"t="+Date.now());
+  x.onload=function(){
+    if(x.status==200){try{var j=JSON.parse(x.responseText);ALERT=(j&&j.alert)||null;}catch(e){return;}}
+    else if(x.status==404)ALERT=null; else return;
+    store("bellboard-alert",JSON.stringify(ALERT));
+  };
+  x.send();
+}
+function when(s){if(!s)return null;var m=String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime():null;}
+function activeAlert(d){
+  var a=ALERT;if(!a||!(a.title||a.message))return null;
+  var s=when(a.start),e=when(a.end),ms=d.getTime();
+  if(s!==null&&ms<s)return null;
+  if(e!==null&&ms>=e)return null;
+  return a;
+}
+var lastAlertKey="";
+function showAlert(a){
+  var color=({red:1,yellow:1,blue:1,green:1})[String(a.color).toLowerCase()]?String(a.color).toLowerCase():"red";
+  var k=color+"|"+a.title+"|"+a.message;
+  var st=document.getElementById("status"),mainEl=document.querySelector("main");
+  mainEl.className="alertmode";st.className="";
+  if(k==lastAlertKey)return;
+  lastAlertKey=k;
+  st.innerHTML='<div class="alert '+color+'">'+(a.title?'<div class="atitle">'+esc(a.title)+'</div>':'')+(a.message?'<div class="amsg">'+esc(a.message)+'</div>':'')+'</div>';
+  var box=st.firstChild,f=1;box.style.setProperty("--fit",f);
+  while(f>0.35&&box.scrollHeight>box.clientHeight+1){f-=0.05;box.style.setProperty("--fit",f);}
+}
 function loadData(){
   if(!DATA_URL)return;
   var x=new XMLHttpRequest();
@@ -221,6 +268,9 @@ function tick(){
   var after=td.blocks.length&&t>=lastEnd;
   NEXT=after?nextSchoolDay(d):null;
   document.getElementById("schedName").textContent=td.name;
+  var al=activeAlert(d);
+  if(al){showAlert(al);return;}
+  if(lastAlertKey){lastAlertKey="";lastList="";}
   var st=document.getElementById("status"),mainEl=document.querySelector("main");
   mainEl.className="";
   if(!td.blocks.length){st.className="";st.innerHTML='<div class="card quiet"><div class="msg">'+esc(td.note)+'</div></div>';}
@@ -243,7 +293,7 @@ function tick(){
 
 /* ---------- loop, refresh, burn-in shift ---------- */
 tick();setInterval(tick,250);
-loadData();setInterval(loadData,5*60*1000);
+loadData();loadAlert();setInterval(function(){loadData();loadAlert();},CHECK_EVERY);
 setInterval(function(){var x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);document.getElementById("stage").style.transform="translate("+x+"px,"+y+"px)";},120000);
 setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&simBase===null)location.reload();},5*60*1000);
 
