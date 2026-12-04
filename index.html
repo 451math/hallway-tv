@@ -86,7 +86,7 @@ header{flex-wrap:wrap;align-items:center;gap:.8rem}
   </header>
   <main>
     <section id="status"></section>
-    <aside><h2>Today's schedule</h2><ol id="list"></ol></aside>
+    <aside><h2 id="railTitle">Today's schedule</h2><ol id="list"></ol></aside>
   </main>
 </div>
 
@@ -168,6 +168,23 @@ function state(items,t){
     if(t<s)return {kind:i==0?"before":"pass",item:items[i],left:(s-t)*60};}
   return {kind:"after"};
 }
+/* next school day: first later date with blocks (built-in or schedule.json), up to 60 days out */
+function nextSchoolDay(d){
+  for(var i=1;i<=60;i++){var n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);var td=today(n);if(td.blocks.length)return {date:n,days:i,td:td};}
+  return null;
+}
+function seeYou(nx){
+  if(!nx)return "See you next time";
+  if(nx.days==1)return "See you tomorrow";
+  if(nx.days<7)return "See you "+DAYNAMES[nx.date.getDay()];
+  return "See you "+DAYNAMES[nx.date.getDay()]+", "+MONTHS[nx.date.getMonth()]+" "+nx.date.getDate();
+}
+function railName(nx){
+  if(nx.days==1)return "Tomorrow";
+  if(nx.days<7)return DAYNAMES[nx.date.getDay()];
+  return DAYNAMES[nx.date.getDay()].slice(0,3)+", "+MONTHS[nx.date.getMonth()].slice(0,3)+" "+nx.date.getDate();
+}
+var NEXT=null;
 function stateKey(st){return st.kind+"|"+(st.item?st.item.label+st.item.s:"");}
 
 /* ---------- render ---------- */
@@ -190,7 +207,7 @@ function card(st,who,other){
     var soon=st.left<=3600;
     return '<div class="card quiet">'+tag+'<div class="kicker">Good morning</div><div class="big">'+esc(st.item.label)+' starts at '+esc(fmt(st.item.s))+'</div>'+(soon?'<div class="count">'+mmss(st.left)+'</div>':'')+'</div>';
   }
-  if(st.kind=="after")return '<div class="card quiet">'+tag+'<div class="msg">Classes are done for today</div><div class="sub">See you tomorrow</div></div>';
+  if(st.kind=="after")return '<div class="card quiet">'+tag+'<div class="msg">Classes are done for today</div><div class="sub">'+esc(seeYou(NEXT))+'</div></div>';
   return '<div class="card quiet"><div class="msg">No classes today</div></div>';
 }
 var lastKey="",lastList="";
@@ -200,6 +217,9 @@ function tick(){
   document.getElementById("clock").innerHTML=h+'<span style="visibility:'+(d.getSeconds()%2?"hidden":"visible")+'">:</span>'+("0"+d.getMinutes()).slice(-2)+"<small>"+(d.getHours()<12?"AM":"PM")+"</small>";
   document.getElementById("day").textContent=DAYNAMES[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate();
   var td=today(d);
+  var lastEnd=td.blocks.reduce(function(m,x){return Math.max(m,mins(x.e));},0);
+  var after=td.blocks.length&&t>=lastEnd;
+  NEXT=after?nextSchoolDay(d):null;
   document.getElementById("schedName").textContent=td.name;
   var st=document.getElementById("status"),mainEl=document.querySelector("main");
   mainEl.className="";
@@ -209,9 +229,11 @@ function tick(){
     if(stateKey(ms)==stateKey(hs)){st.className="";st.innerHTML=card(ms,null,hs);}
     else{st.className="split";mainEl.className="splitmode";st.innerHTML=card(ms,"MS")+card(hs,"HS");}
   }
-  // schedule rail
-  var html=td.blocks.map(function(x){
-    var cls=t>=mins(x.e)?"past":(t>=mins(x.s)?"now":"");
+  // schedule rail: today's, or after the last bell the next school day's
+  var railDay=NEXT?NEXT.td:td;
+  document.getElementById("railTitle").textContent=!NEXT?"Today's schedule":(NEXT.td.name!=DAYNAMES[NEXT.date.getDay()]+" schedule"?railName(NEXT)+": "+NEXT.td.name:(NEXT.days==1?"Tomorrow's schedule":railName(NEXT)+"'s schedule"));
+  var html=railDay.blocks.map(function(x){
+    var cls=NEXT?"":(t>=mins(x.e)?"past":(t>=mins(x.s)?"now":""));
     var extra="";
     if(x.MS){extra=["MS","HS"].map(function(g){return '<span class="sp">'+g+': '+x[g].map(function(y){return esc(y.label)+" "+esc(fmt(y.s));}).join(", ")+'</span>';}).join("");}
     return '<li class="'+cls+'"><span class="t">'+esc(fmt(x.s))+'–'+esc(fmt(x.e))+'</span><span class="n">'+esc(x.label)+extra+'</span></li>';
