@@ -1,0 +1,234 @@
+<meta charset="utf-8">
+<title>Hallway Bell Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a hallway sign read from 40 feet away while walking
+   IDEA a transit departure board: the whole status panel changes colour with the state of the day
+   PICTURE the status panel itself, a giant period name and countdown on a full colour field
+   COLOUR fixed night ground #0a1230, class = cobalt #1d43d8, passing = signal yellow #ffcb1f, last minute = red #e3262e
+   TYPE Atkinson Hyperlegible for everything (built for legibility at distance), tabular numbers
+   LAYOUT TV: header strip, status panel 64% left, today's schedule rail right. Phone: stacked */
+:root{color-scheme:dark;--bg:#0a1230;--panel:#111b44;--ink:#ffffff;--soft:#aab6e6;--class:#1d43d8;--pass:#ffcb1f;--passink:#14183a;--late:#e3262e;--line:#22306a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="light"]){--bg:#0a1230}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{font-size:1.08vw}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+#stage{height:100%;display:flex;flex-direction:column;padding:1.6rem 2.2rem;transition:transform 2s ease}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;padding-bottom:1.2rem;border-bottom:2px solid var(--line)}
+.day{font-size:2.3rem;font-weight:700;line-height:1.05}
+.sched{font-size:1.4rem;color:var(--soft);margin-top:.3rem}
+.clock{font-size:4.6rem;font-weight:700;line-height:.9;white-space:nowrap}
+.clock small{font-size:1.6rem;margin-left:.4rem;color:var(--soft)}
+main{flex:1;display:flex;gap:1.8rem;padding-top:1.6rem;min-height:0}
+#status{flex:1.8;display:flex;flex-direction:column;gap:1.4rem;min-height:0}
+.card{flex:1;border-radius:1.4rem;padding:2rem 2.4rem;display:flex;flex-direction:column;justify-content:center;background:var(--class);color:#fff;min-height:0;overflow:hidden}
+.card.pass{background:var(--pass);color:var(--passink)}
+.card.late{background:var(--late);color:#fff}
+.card.quiet{background:var(--panel)}
+.who{font-size:1.7rem;font-weight:700;margin-bottom:.6rem;opacity:.85}
+.kicker{font-size:2rem;font-weight:700;opacity:.85}
+.big{font-size:6.2rem;font-weight:700;line-height:1;letter-spacing:-.02em;margin:.2rem 0 .6rem}
+.count{font-size:9.5rem;font-weight:700;line-height:.95;letter-spacing:-.03em;white-space:nowrap}
+.count small{font-size:2.6rem;letter-spacing:0;margin-left:.6rem}
+.sub{font-size:2rem;margin-top:.8rem}
+main.splitmode aside{display:none}
+#status.split{flex-direction:row;gap:1.6rem}
+.half{flex:1;display:flex;flex-direction:column;border-radius:1.6rem;background:var(--id);color:var(--idink);min-width:0;overflow:hidden}
+.half.ms,.half.hs{--id:#4b505e;--idink:#ffffff}
+.band{padding:1.5rem 2.2rem 1.3rem}
+.band b{display:block;font-size:5.2rem;line-height:1;letter-spacing:-.02em}
+.band span{display:block;font-size:2.2rem;font-weight:700;margin-top:.4rem}
+.half .card{margin:0 .8rem .8rem;border-radius:1.1rem;padding:1.6rem 2.2rem;justify-content:center}
+.split .big{font-size:5rem}
+.split .count{font-size:7.4rem}
+.split .count small{font-size:2.2rem}
+.split .kicker,.split .sub{font-size:1.8rem}
+aside{flex:1;background:var(--panel);border-radius:1.4rem;padding:1.4rem 1.6rem;display:flex;flex-direction:column;min-height:0}
+aside h2{font-size:1.5rem;margin:0 0 .6rem;color:var(--soft);font-weight:700}
+ol{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+li{display:flex;gap:1rem;align-items:baseline;padding:.45rem .8rem;border-radius:.7rem;font-size:1.55rem;line-height:1.2}
+li .t{width:9.2rem;flex:none;color:var(--soft);white-space:nowrap}
+li .n{font-weight:700}
+li .sp{display:block;font-weight:400;font-size:1.15rem;color:var(--soft);margin-top:.15rem}
+li.past{opacity:.38}
+li.now{background:var(--class)}
+li.now .t,li.now .sp{color:#dfe6ff}
+.msg{font-size:4.4rem;font-weight:700;line-height:1.05}
+#demo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:#000c;font:13px/1.2 system-ui,sans-serif;z-index:5}
+#demo button{font:inherit;color:#fff;background:#25336f;border:1px solid #3b4d99;border-radius:6px;padding:7px 10px;cursor:pointer}
+#demo button.on{background:#fff;color:#0a1230}
+#demo span{color:#aab6e6;align-self:center;margin-right:4px}
+@media (max-width:800px){
+html{font-size:13px}
+body{overflow:auto}
+#stage{height:auto;min-height:100%;padding:16px max(16px,env(safe-area-inset-left,0px)) 90px}
+main{flex-direction:column}
+.card{min-height:220px}
+#status.split{flex-direction:column}
+.band b{font-size:3rem}
+.big{font-size:3.4rem}.count{font-size:5rem}.split .big{font-size:2.8rem}.split .count{font-size:4rem}
+.clock{font-size:3rem}
+}
+</style>
+
+<div id="stage">
+  <header>
+    <div><div class="day" id="day">Loading…</div><div class="sched" id="schedName"></div></div>
+    <div class="clock" id="clock"></div>
+  </header>
+  <main>
+    <section id="status"></section>
+    <aside><h2>Today's schedule</h2><ol id="list"></ol></aside>
+  </main>
+</div>
+
+<script>
+(function(){
+/* ---------- SETTINGS ---------- */
+// schedule.json sits next to this page and is updated by the Daily Schedule task.
+// Format: {"days":{"2026-12-08":{"name":"2 Hour Delay","blocks":[{"s":"11:00","e":"11:30","label":"8th Period"},
+//   {"s":"12:45","e":"1:40","label":"5th Period","MS":[{"s":..,"e":..,"label":"Lunch"}],"HS":[...]}]},
+//   "2026-12-24":{"name":"Winter Break","note":"No school today"}}}
+// A date listed there replaces the built-in schedule below. Dates not listed use the built-in schedule.
+var DATA_URL = "schedule.json";
+
+/* ---------- BUILT-IN NORMAL SCHEDULES (CSAS 26-27 Official Bell Schedule) ---------- */
+function b(s,e,l){return {s:s,e:e,label:l};}
+function sp(s,e,l,ms,hs){return {s:s,e:e,label:l,MS:ms,HS:hs};}
+var FIFTH = sp("12:20","1:30","5th Period",[b("12:20","12:50","Lunch"),b("12:55","1:30","Advisory")],[b("12:20","12:55","Advisory"),b("1:00","1:30","Lunch")]);
+var MWF = [b("9:00","9:45","1st Period"),b("9:50","10:35","2nd Period"),b("10:40","11:25","3rd Period"),b("11:30","12:15","4th Period"),FIFTH,b("1:35","2:20","6th Period"),b("2:25","3:10","7th Period"),b("3:15","4:00","8th Period")];
+var TUE = [b("9:00","9:35","8th Period"),b("9:40","10:15","7th Period"),b("10:20","10:55","6th Period"),b("11:00","11:35","3rd Period"),
+  sp("11:40","2:00","5th Period",[b("11:40","12:00","Advisory"),b("12:05","12:30","Lunch"),b("12:35","2:00","Seminar")],[b("11:40","1:05","Seminar"),b("1:10","1:35","Lunch"),b("1:40","2:00","Advisory")]),
+  b("2:05","2:40","4th Period"),b("2:45","3:20","2nd Period"),b("3:25","4:00","1st Period")];
+var THU = [b("9:00","9:45","8th Period"),b("9:50","10:35","7th Period"),b("10:40","11:25","6th Period"),b("11:30","12:15","3rd Period"),FIFTH,b("1:35","2:20","4th Period"),b("2:25","3:10","2nd Period"),b("3:15","4:00","1st Period")];
+var WEEK = {1:MWF,2:TUE,3:MWF,4:THU,5:MWF};
+var DAYNAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/* ---------- URL options ---------- */
+var q = {};
+location.search.replace(/^\?/,"").split("&").forEach(function(p){if(!p)return;var kv=p.split("=");q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "));});
+if (q.data) DATA_URL = q.data;
+var offsetMs = (parseFloat(q.offset)||0)*1000;   // ?offset=-12 nudges the clock to match the bells
+var simBase = null, realStart = 0;
+function setSim(dateStr,timeStr){
+  if(!dateStr&&!timeStr){simBase=null;return;}
+  var d=new Date();
+  if(dateStr){var p=dateStr.split("-");d=new Date(+p[0],+p[1]-1,+p[2]);}
+  if(timeStr){var t=timeStr.split(":");d.setHours(+t[0],+t[1],+(t[2]||0),0);}
+  simBase=d.getTime();realStart=Date.now();
+}
+setSim(q.date,q.time);
+function now(){return new Date((simBase===null?Date.now():simBase+(Date.now()-realStart))+offsetMs);}
+
+/* ---------- helpers ---------- */
+function mins(str){var p=String(str).trim().split(":");var h=+p[0],m=+p[1]||0;if(h<7)h+=12;return h*60+m;}
+function fmt(str){return String(str).trim();}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function key(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ---------- schedule.json overrides ---------- */
+var overrides = {};
+try{overrides = JSON.parse(store("bellboard-overrides")||"{}")||{};}catch(e){overrides={};}
+function loadData(){
+  if(!DATA_URL)return;
+  var x=new XMLHttpRequest();
+  x.open("GET",DATA_URL+(DATA_URL.indexOf("?")<0?"?":"&")+"t="+Date.now());
+  x.onload=function(){if(x.status==200){try{var j=JSON.parse(x.responseText);overrides=j.days||{};store("bellboard-overrides",JSON.stringify(overrides));lastList="";}catch(e){}}};
+  x.send();
+}
+
+/* ---------- today ---------- */
+function today(d){
+  var k=key(d),o=overrides[k];
+  if(o){var bl=o.blocks||[];
+    return {name:o.name||"Special schedule",blocks:bl,note:bl.length?"":(o.note||"No classes today")};}
+  var w=WEEK[d.getDay()];
+  if(!w)return {name:"",blocks:[],note:"Enjoy the weekend"};
+  return {name:DAYNAMES[d.getDay()]+" schedule",blocks:w,note:""};
+}
+function timeline(blocks,who){
+  var items=[];
+  blocks.forEach(function(x){if(x.MS){(x[who]||[]).forEach(function(y){items.push(y);});}else items.push(x);});
+  return items.sort(function(a,b){return mins(a.s)-mins(b.s);});
+}
+function state(items,t){
+  if(!items.length)return {kind:"none"};
+  for(var i=0;i<items.length;i++){var s=mins(items[i].s),e=mins(items[i].e);
+    if(t>=s&&t<e)return {kind:"class",item:items[i],left:(e-t)*60,next:items[i+1]};
+    if(t<s)return {kind:i==0?"before":"pass",item:items[i],left:(s-t)*60};}
+  return {kind:"after"};
+}
+function stateKey(st){return st.kind+"|"+(st.item?st.item.label+st.item.s:"");}
+
+/* ---------- render ---------- */
+function mmss(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),s=sec%60;return m+":"+("0"+s).slice(-2);}
+var WHO={MS:["ms","Middle School","Grades 6\u20138"],HS:["hs","High School","Grades 9\u201312"]};
+function card(st,who,other){
+  if(who){var w=WHO[who];return '<div class="half '+w[0]+'"><div class="band"><b>'+w[1]+'</b><span>'+w[2]+'</span></div>'+card(st)+'</div>';}
+  var tag="";
+  if(st.kind=="class"){
+    var left=st.left>=60?Math.ceil(st.left/60)+'<small>min left</small>':Math.ceil(st.left)+'<small>sec left</small>';
+    var nx=st.next?'Next: '+esc(st.next.label)+' at '+esc(fmt(st.next.s)):'Last block of the day';
+    if(other&&other.next&&st.next&&other.next.label!=st.next.label)nx='Next at '+esc(fmt(st.next.s))+': MS '+esc(st.next.label)+', HS '+esc(other.next.label);
+    return '<div class="card">'+tag+'<div class="kicker">Now</div><div class="big">'+esc(st.item.label)+'</div><div class="count">'+left+'</div><div class="sub">Ends '+esc(fmt(st.item.e))+'<br>'+nx+'</div></div>';
+  }
+  if(st.kind=="pass"){
+    var cls=st.left<=60?"card late":"card pass";
+    return '<div class="'+cls+'">'+tag+'<div class="kicker">Head to</div><div class="big">'+esc(st.item.label)+'</div><div class="count">'+mmss(st.left)+'</div><div class="sub">Starts at '+esc(fmt(st.item.s))+'</div></div>';
+  }
+  if(st.kind=="before"){
+    var soon=st.left<=3600;
+    return '<div class="card quiet">'+tag+'<div class="kicker">Good morning</div><div class="big">'+esc(st.item.label)+' starts at '+esc(fmt(st.item.s))+'</div>'+(soon?'<div class="count">'+mmss(st.left)+'</div>':'')+'</div>';
+  }
+  if(st.kind=="after")return '<div class="card quiet">'+tag+'<div class="msg">Classes are done for today</div><div class="sub">See you tomorrow</div></div>';
+  return '<div class="card quiet"><div class="msg">No classes today</div></div>';
+}
+var lastKey="",lastList="";
+function tick(){
+  var d=now(),t=d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000;
+  var h=d.getHours()%12||12;
+  document.getElementById("clock").innerHTML=h+'<span style="visibility:'+(d.getSeconds()%2?"hidden":"visible")+'">:</span>'+("0"+d.getMinutes()).slice(-2)+"<small>"+(d.getHours()<12?"AM":"PM")+"</small>";
+  document.getElementById("day").textContent=DAYNAMES[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate();
+  var td=today(d);
+  document.getElementById("schedName").textContent=td.name;
+  var st=document.getElementById("status"),mainEl=document.querySelector("main");
+  mainEl.className="";
+  if(!td.blocks.length){st.className="";st.innerHTML='<div class="card quiet"><div class="msg">'+esc(td.note)+'</div></div>';}
+  else{
+    var ms=state(timeline(td.blocks,"MS"),t),hs=state(timeline(td.blocks,"HS"),t);
+    if(stateKey(ms)==stateKey(hs)){st.className="";st.innerHTML=card(ms,null,hs);}
+    else{st.className="split";mainEl.className="splitmode";st.innerHTML=card(ms,"MS")+card(hs,"HS");}
+  }
+  // schedule rail
+  var html=td.blocks.map(function(x){
+    var cls=t>=mins(x.e)?"past":(t>=mins(x.s)?"now":"");
+    var extra="";
+    if(x.MS){extra=["MS","HS"].map(function(g){return '<span class="sp">'+g+': '+x[g].map(function(y){return esc(y.label)+" "+esc(fmt(y.s));}).join(", ")+'</span>';}).join("");}
+    return '<li class="'+cls+'"><span class="t">'+esc(fmt(x.s))+'–'+esc(fmt(x.e))+'</span><span class="n">'+esc(x.label)+extra+'</span></li>';
+  }).join("")||'<li><span class="n">'+esc(td.note)+'</span></li>';
+  if(html!=lastList){document.getElementById("list").innerHTML=html;lastList=html;}
+}
+
+/* ---------- loop, refresh, burn-in shift ---------- */
+tick();setInterval(tick,250);
+loadData();setInterval(loadData,10*60*1000);
+setInterval(function(){var x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);document.getElementById("stage").style.transform="translate("+x+"px,"+y+"px)";},120000);
+setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&simBase===null)location.reload();},5*60*1000);
+
+/* ---------- preview controls (only when shown inside another page, never on the TV) ---------- */
+var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
+if(framed&&q.tv!="1"){
+  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Saturday","2026-12-12","11:00:00"]];
+  var bar=document.createElement("div");bar.id="demo";bar.innerHTML='<span>Preview:</span>'+presets.map(function(p,i){return '<button data-i="'+i+'"'+(i==0?' class="on"':'')+'>'+p[0]+'</button>';}).join("");
+  document.body.appendChild(bar);
+  bar.addEventListener("click",function(ev){var btn=ev.target.closest("button");if(!btn)return;var p=presets[+btn.getAttribute("data-i")];setSim(p[1],p[2]);
+    [].forEach.call(bar.querySelectorAll("button"),function(x){x.className=x===btn?"on":"";});tick();});
+}
+})();
+</script>
