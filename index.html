@@ -217,7 +217,7 @@ function tick(){
 
 /* ---------- loop, refresh, burn-in shift ---------- */
 tick();setInterval(tick,250);
-loadData();setInterval(loadData,10*60*1000);
+loadData();setInterval(loadData,60*1000);
 setInterval(function(){var x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);document.getElementById("stage").style.transform="translate("+x+"px,"+y+"px)";},120000);
 setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&simBase===null)location.reload();},5*60*1000);
 
