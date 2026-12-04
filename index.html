@@ -67,7 +67,8 @@ li .sp{display:block;font-weight:400;font-size:1.15rem;color:var(--soft);margin-
 li.past{opacity:.38}
 li.now{background:var(--class)}
 li.now .t,li.now .sp{color:#dfe6ff}
-.msg{font-size:4.4rem;font-weight:700;line-height:1.05}
+.msg{font-size:4.4rem;font-weight:700;line-height:1.05;white-space:pre-line}
+.msg.m2{font-size:3.6rem}.msg.m3{font-size:2.9rem;line-height:1.12}.msg.m4{font-size:2.3rem;line-height:1.15}
 #demo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:#000c;font:13px/1.2 system-ui,sans-serif;z-index:5}
 #demo button{font:inherit;color:#fff;background:#25336f;border:1px solid #3b4d99;border-radius:6px;padding:7px 10px;cursor:pointer}
 #demo button.on{background:#fff;color:#0a1230}
@@ -153,20 +154,23 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 /* ---------- schedule.json overrides ---------- */
 var overrides = {};
 try{overrides = JSON.parse(store("bellboard-overrides")||"{}")||{};}catch(e){overrides={};}
-var ALERT=null;
+var ALERT=null,AFTER=null;
+try{AFTER=JSON.parse(store("bellboard-after")||"null");}catch(e){AFTER=null;}
 try{ALERT=JSON.parse(store("bellboard-alert")||"null");}catch(e){ALERT=null;}
 function loadAlert(){
   if(!ALERT_URL)return;
   var x=new XMLHttpRequest();
   x.open("GET",ALERT_URL+(ALERT_URL.indexOf("?")<0?"?":"&")+"t="+Date.now());
   x.onload=function(){
-    if(x.status==200){try{var j=JSON.parse(x.responseText);ALERT=(j&&j.alert)||null;}catch(e){return;}}
-    else if(x.status==404)ALERT=null; else return;
-    store("bellboard-alert",JSON.stringify(ALERT));
+    if(x.status==200){try{var j=JSON.parse(x.responseText);ALERT=(j&&j.alert)||null;AFTER=(j&&j.afterSchool)||null;}catch(e){return;}}
+    else if(x.status==404){ALERT=null;AFTER=null;} else return;
+    store("bellboard-alert",JSON.stringify(ALERT));store("bellboard-after",JSON.stringify(AFTER));
   };
   x.send();
 }
 function when(s){if(!s)return null;var m=String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime():null;}
+// after-school message: {"text":"...","date":"YYYY-MM-DD"} (that day only) or date null/missing (every day until cleared)
+function afterText(d){var a=AFTER;if(!a||!a.text||!String(a.text).trim())return "";if(a.date&&a.date!=key(d))return "";return String(a.text).trim();}
 function activeAlert(d){
   var a=ALERT;if(!a||!(a.title||a.message))return null;
   var s=when(a.start),e=when(a.end),ms=d.getTime();
@@ -254,7 +258,10 @@ function card(st,who,other){
     var soon=st.left<=3600;
     return '<div class="card quiet">'+tag+'<div class="kicker">Good morning</div><div class="big">'+esc(st.item.label)+' starts at '+esc(fmt(st.item.s))+'</div>'+(soon?'<div class="count">'+mmss(st.left)+'</div>':'')+'</div>';
   }
-  if(st.kind=="after")return '<div class="card quiet">'+tag+'<div class="msg">Classes are done for today</div><div class="sub">'+esc(seeYou(NEXT))+'</div></div>';
+  if(st.kind=="after"){
+    var am=afterText(now()),sz=!am?"":am.length>260?" m4":am.length>160?" m3":am.length>80?" m2":"";
+    return '<div class="card quiet">'+tag+'<div class="msg'+sz+'">'+esc(am||"Classes are done for today")+'</div><div class="sub">'+esc(seeYou(NEXT))+'</div></div>';
+  }
   return '<div class="card quiet"><div class="msg">No classes today</div></div>';
 }
 var lastKey="",lastList="";
