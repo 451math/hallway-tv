@@ -1,1 +1,8 @@
-{"alert": null}
+{
+  "alert": {
+    "title": "Testing",
+    "message": "This is a test",
+    "color": "green"
+  },
+  "afterSchool": null
+}
