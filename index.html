@@ -256,7 +256,9 @@ function card(st,who,other){
   }
   if(st.kind=="before"){
     var soon=st.left<=3600;
-    return '<div class="card quiet">'+tag+'<div class="kicker">Good morning</div><div class="big">'+esc(st.item.label)+' starts at '+esc(fmt(st.item.s))+'</div>'+(soon?'<div class="count">'+mmss(st.left)+'</div>':'')+'</div>';
+    // last 5 minutes before the first bell: yellow like passing time; final minute: red
+    var bcls=st.left<=60?"card late":st.left<=300?"card pass":"card quiet";
+    return '<div class="'+bcls+'">'+tag+'<div class="kicker">Good morning</div><div class="big">'+esc(st.item.label)+' starts at '+esc(fmt(st.item.s))+'</div>'+(soon?'<div class="count">'+mmss(st.left)+'</div>':'')+'</div>';
   }
   if(st.kind=="after"){
     var am=afterText(now()),sz=!am?"":am.length>260?" m4":am.length>160?" m3":am.length>80?" m2":"";
