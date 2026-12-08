@@ -69,6 +69,13 @@ li.now{background:var(--class)}
 li.now .t,li.now .sp{color:#dfe6ff}
 .msg{font-size:4.4rem;font-weight:700;line-height:1.05;white-space:pre-line}
 .msg.m2{font-size:3.6rem}.msg.m3{font-size:2.9rem;line-height:1.12}.msg.m4{font-size:2.3rem;line-height:1.15}
+/* night mode: black screen with a dim logo + clock that drifts slowly so nothing stays in one spot */
+#night{position:fixed;inset:0;background:#000;display:none;z-index:4;overflow:hidden;cursor:none}
+#night.on{display:block}
+#nightBox{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1.4rem;color:#363d58;transition:transform 58s linear}
+#nightBox svg{height:7rem;width:auto;display:block;color:inherit}
+#nightBox .nclock{font-size:5.6rem;font-weight:700;line-height:1;white-space:nowrap}
+#nightBox .nclock small{font-size:2rem;margin-left:.4rem}
 #demo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:#000c;font:13px/1.2 system-ui,sans-serif;z-index:5}
 #demo button{font:inherit;color:#fff;background:#25336f;border:1px solid #3b4d99;border-radius:6px;padding:7px 10px;cursor:pointer}
 #demo button.on{background:#fff;color:#0a1230}
@@ -98,6 +105,7 @@ header{flex-wrap:wrap;align-items:center;gap:.8rem}
     <aside><h2 id="railTitle">Today's schedule</h2><ol id="list"></ol></aside>
   </main>
 </div>
+<div id="night"><div id="nightBox"><div class="nclock" id="nclock"></div></div></div>
 
 <script>
 (function(){
@@ -113,6 +121,11 @@ var DATA_URL = "schedule.json";
 // color: red | yellow | blue | green. start/end are optional, 24-hour local time. {"alert":null} = no alert.
 var ALERT_URL = "alert.json";
 var CHECK_EVERY = 60*1000;   // TVs re-check schedule.json and alert.json this often
+// Night mode (protects the screens from burn-in): black screen with a dim drifting logo + clock
+// from NIGHT_START until NIGHT_END_BEFORE minutes before the next school day's first bell,
+// and all day on weekends and days with no classes. Alerts still show at night.
+var NIGHT_START = "17:00";      // 24-hour time (5:00 PM)
+var NIGHT_END_BEFORE = 60;      // minutes before the first bell that the normal screen returns
 
 /* ---------- BUILT-IN NORMAL SCHEDULES (CSAS 26-27 Official Bell Schedule) ---------- */
 function b(s,e,l){return {s:s,e:e,label:l};}
@@ -266,6 +279,38 @@ function card(st,who,other){
   }
   return '<div class="card quiet"><div class="msg">No classes today</div></div>';
 }
+/* ---------- night mode ---------- */
+function nightStart(){var p=NIGHT_START.split(":");return (+p[0])*60+(+p[1]||0);}
+function isNight(td,t){
+  if(!td.blocks.length)return true;   // weekend, break, day off
+  var first=td.blocks.reduce(function(m,x){return Math.min(m,mins(x.s));},1e9);
+  var lastEnd=td.blocks.reduce(function(m,x){return Math.max(m,mins(x.e));},0);
+  if(t<first-NIGHT_END_BEFORE)return true;
+  if(t>=Math.max(nightStart(),lastEnd))return true;   // never cuts off a day that runs past 5 PM
+  return false;
+}
+var nightOn=false,nightBox=document.getElementById("nightBox");
+nightBox.insertBefore(document.querySelector("header .logo").cloneNode(true),nightBox.firstChild);
+function drift(instant){
+  var W=window.innerWidth,H=window.innerHeight,bw=nightBox.offsetWidth,bh=nightBox.offsetHeight,pad=Math.min(W,H)*0.05;
+  var x=pad+Math.random()*Math.max(0,W-bw-2*pad),y=pad+Math.random()*Math.max(0,H-bh-2*pad);
+  if(instant){nightBox.style.transition="none";}
+  nightBox.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px)";
+  if(instant){void nightBox.offsetWidth;nightBox.style.transition="";}
+}
+function setNight(on,d){
+  if(on){
+    var h=d.getHours()%12||12;
+    document.getElementById("nclock").innerHTML=h+":"+("0"+d.getMinutes()).slice(-2)+"<small>"+(d.getHours()<12?"AM":"PM")+"</small>";
+  }
+  if(on==nightOn)return;
+  nightOn=on;
+  document.getElementById("night").className=on?"on":"";
+  if(on)drift(true);else lastList="";
+}
+setInterval(function(){if(nightOn)drift(false);},60000);
+window.addEventListener("resize",function(){if(nightOn)drift(true);});
+
 var lastKey="",lastList="";
 function fitLabels(){[].forEach.call(document.querySelectorAll("#list .lbl[data-short]"),function(el){if(el.getClientRects().length>1)el.textContent=el.getAttribute("data-short");});}
 window.addEventListener("resize",function(){lastList="";});
@@ -280,8 +325,10 @@ function tick(){
   NEXT=after?nextSchoolDay(d):null;
   document.getElementById("schedName").textContent=td.name;
   var al=activeAlert(d);
-  if(al){showAlert(al);return;}
+  if(al){setNight(false,d);showAlert(al);return;}
   if(lastAlertKey){lastAlertKey="";lastList="";}
+  if(isNight(td,t)){setNight(true,d);return;}
+  setNight(false,d);
   var st=document.getElementById("status"),mainEl=document.querySelector("main");
   mainEl.className="";
   if(!td.blocks.length){st.className="";st.innerHTML='<div class="card quiet"><div class="msg">'+esc(td.note)+'</div></div>';}
@@ -315,7 +362,7 @@ setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&si
 /* ---------- preview controls (only when shown inside another page, never on the TV) ---------- */
 var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
 if(framed&&q.tv!="1"){
-  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Saturday","2026-12-12","11:00:00"]];
+  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Night 9 PM","2026-12-07","21:00:00"],["Saturday","2026-12-12","11:00:00"]];
   var bar=document.createElement("div");bar.id="demo";bar.innerHTML='<span>Preview:</span>'+presets.map(function(p,i){return '<button data-i="'+i+'"'+(i==0?' class="on"':'')+'>'+p[0]+'</button>';}).join("");
   document.body.appendChild(bar);
   bar.addEventListener("click",function(ev){var btn=ev.target.closest("button");if(!btn)return;var p=presets[+btn.getAttribute("data-i")];setSim(p[1],p[2]);
