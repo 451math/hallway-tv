@@ -75,7 +75,8 @@ li.now .t,li.now .sp{color:#dfe6ff}
 #nightBox{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1.4rem;color:#363d58;transition:transform 58s linear}
 #nightBox svg{height:7rem;width:auto;display:block;color:inherit}
 #nightBox .nclock{font-size:5.6rem;font-weight:700;line-height:1;white-space:nowrap}
-#nightBox .nclock small{font-size:2rem;margin-left:.4rem}
+/* AM/PM takes no width, so the logo centers over the digits only */
+#nightBox .nclock small{font-size:2rem;display:inline-block;width:0;white-space:nowrap;text-indent:.4rem}
 #demo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:#000c;font:13px/1.2 system-ui,sans-serif;z-index:5}
 #demo button{font:inherit;color:#fff;background:#25336f;border:1px solid #3b4d99;border-radius:6px;padding:7px 10px;cursor:pointer}
 #demo button.on{background:#fff;color:#0a1230}
@@ -292,7 +293,7 @@ function isNight(td,t){
 var nightOn=false,nightBox=document.getElementById("nightBox");
 nightBox.insertBefore(document.querySelector("header .logo").cloneNode(true),nightBox.firstChild);
 function drift(instant){
-  var W=window.innerWidth,H=window.innerHeight,bw=nightBox.offsetWidth,bh=nightBox.offsetHeight,pad=Math.min(W,H)*0.05;
+  var W=window.innerWidth,H=window.innerHeight,ap=nightBox.querySelector(".nclock small"),bw=nightBox.offsetWidth+(ap?ap.scrollWidth:0),bh=nightBox.offsetHeight,pad=Math.min(W,H)*0.05;
   var x=pad+Math.random()*Math.max(0,W-bw-2*pad),y=pad+Math.random()*Math.max(0,H-bh-2*pad);
   if(instant){nightBox.style.transition="none";}
   nightBox.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px)";
