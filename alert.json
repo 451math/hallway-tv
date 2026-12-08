@@ -1,4 +1,7 @@
 {
   "alert": null,
-  "afterSchool": null
+  "afterSchool": {
+    "text": "Have a great evening!",
+    "date": "2026-12-08"
+  }
 }
