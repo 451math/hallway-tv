@@ -101,7 +101,7 @@ footer button{font:inherit;color:var(--accent);background:none;border:0;text-dec
     <section>
       <h2>Alert</h2>
       <label class="f" for="aTitle">Title</label>
-      <input id="aTitle" type="text" maxlength="60" placeholder="Shelter in place">
+      <input id="aTitle" type="text" maxlength="150" placeholder="Shelter in place">
       <label class="f" for="aMsg">Message <span style="font-weight:400;color:var(--soft)">(optional)</span></label>
       <textarea id="aMsg" maxlength="400" placeholder="Stay in your classroom. Follow your teacher's directions."></textarea>
       <label class="f">Color</label>
@@ -138,14 +138,16 @@ footer button{font:inherit;color:var(--accent);background:none;border:0;text-dec
 
     <section>
       <h2>After-school message</h2>
-      <p class="hint" style="margin-top:-6px">Shown after the last bell in place of "Classes are done for today". Leave it empty to use the default.</p>
-      <label class="f" for="mText">Message</label>
+      <p class="hint" style="margin-top:-6px">Shown after the last bell. Leave either box empty to keep its default.</p>
+      <label class="f" for="mText">Message <span style="font-weight:400;color:var(--soft)">(replaces "Classes are done for today")</span></label>
       <textarea id="mText" maxlength="300" placeholder="Basketball vs. Central tonight at 6:00 in the gym"></textarea>
+      <label class="f" for="mSub">Bottom line <span style="font-weight:400;color:var(--soft)">(replaces "See you tomorrow")</span></label>
+      <input id="mSub" type="text" maxlength="120" placeholder="Automatic: See you tomorrow / See you Monday">
       <label class="f">Show it</label>
       <div class="seg"><input type="radio" name="when" id="w-today" value="today" checked><label for="w-today">Today only</label><input type="radio" name="when" id="w-every" value="every"><label for="w-every">Every day until cleared</label></div>
       <div class="tv" aria-label="Preview of the TV after school">
         <div class="hd"><span><svg class="mini" viewBox="0 0 10 10" aria-hidden="true"></svg><span id="pvDay2"></span></span><span>4:30 PM</span></div>
-        <div class="bd"><div class="box quiet"><div class="q1" id="pvQ"></div><div class="q2">See you tomorrow</div></div><div class="rail">Tomorrow's schedule</div></div>
+        <div class="bd"><div class="box quiet"><div class="q1" id="pvQ"></div><div class="q2" id="pvQ2">See you tomorrow</div></div><div class="rail">Tomorrow's schedule</div></div>
       </div>
       <div class="row" style="margin-top:14px">
         <button class="btn" id="mSave">Save message</button>
@@ -225,9 +227,9 @@ function render(){
     $("stAlert").innerHTML=pill+" "+label+' <span style="color:var(--soft)">('+(a.color||"red")+","+esc(extra)+")</span>";
     $("aClear").classList.remove("hidden");
   }
-  var m=current.afterSchool,on=m&&m.text&&String(m.text).trim()&&(!m.date||m.date>=dayKey(now));
+  var m=current.afterSchool,on=m&&((m.text&&String(m.text).trim())||(m.sub&&String(m.sub).trim()))&&(!m.date||m.date>=dayKey(now));
   if(!on){$("stAfter").innerHTML='<span class="pill">Default</span> "Classes are done for today"';$("mClear").classList.add("hidden");}
-  else{$("stAfter").innerHTML='<span class="pill on">'+(m.date?(m.date==dayKey(now)?"Today only":"On "+m.date):"Every day")+'</span> '+esc(m.text);$("mClear").classList.remove("hidden");}
+  else{$("stAfter").innerHTML='<span class="pill on">'+(m.date?(m.date==dayKey(now)?"Today only":"On "+m.date):"Every day")+'</span> '+esc(m.text||"Classes are done for today")+(m.sub?' <span style="color:var(--soft)">/ '+esc(m.sub)+'</span>':'');$("mClear").classList.remove("hidden");}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 
@@ -241,10 +243,11 @@ function preview(){
   $("pvT").textContent=$("aTitle").value.trim()||($("aMsg").value.trim()?"":"Your title");
   $("pvM").textContent=$("aMsg").value.trim();
   $("pvQ").textContent=$("mText").value.trim()||"Classes are done for today";
+  $("pvQ2").textContent=$("mSub").value.trim()||"See you tomorrow";
   $("aStartAt").classList.toggle("hidden",!$("s-at").checked);
   $("aEndAt").classList.toggle("hidden",$("aEnd").value!="at");
 }
-["aTitle","aMsg","mText"].forEach(function(id){$(id).addEventListener("input",preview);});
+["aTitle","aMsg","mText","mSub"].forEach(function(id){$(id).addEventListener("input",preview);});
 [].forEach.call(document.querySelectorAll("input[name=color],input[name=start]"),function(r){r.addEventListener("change",function(){if($("s-at").checked&&!$("aStartAt").value)$("aStartAt").value=localInput(new Date(Date.now()+15*60000));preview();});});
 $("aEnd").addEventListener("change",function(){if($("aEnd").value=="at"&&!$("aEndAt").value)$("aEndAt").value=localInput(new Date(Date.now()+60*60000));preview();});
 
@@ -273,18 +276,18 @@ $("aClear").addEventListener("click",function(){
     .catch(function(e){flash("aStatus",explain(e),false);}).then(function(){busy(b,false);});
 });
 $("mSave").addEventListener("click",function(){
-  var text=$("mText").value.trim();
-  if(!text){flash("mStatus","Type a message, or use “Use default” to go back to the standard screen.",false);return;}
-  var m={text:text};if($("w-today").checked)m.date=dayKey(new Date());
+  var text=$("mText").value.trim(),sub=$("mSub").value.trim();
+  if(!text&&!sub){flash("mStatus","Type a message or a bottom line, or use “Use default” to go back to the standard screen.",false);return;}
+  var m={};if(text)m.text=text;if(sub)m.sub=sub;if($("w-today").checked)m.date=dayKey(new Date());
   busy(this,true);var b=this;flash("mStatus","Saving…",true);
-  save(function(n){n.afterSchool=m;},"After-school message: "+text.slice(0,50))
+  save(function(n){n.afterSchool=m;},"After-school message: "+(text||sub).slice(0,50))
     .then(function(){flash("mStatus","Saved. It shows after the last bell"+(m.date?" today.":" every school day until you change it."),true);})
     .catch(function(e){flash("mStatus",explain(e),false);}).then(function(){busy(b,false);});
 });
 $("mClear").addEventListener("click",function(){
   busy(this,true);var b=this;flash("mStatus","Saving…",true);
   save(function(n){n.afterSchool=null;},"After-school message: use default")
-    .then(function(){$("mText").value="";preview();flash("mStatus","Back to the default after-school screen.",true);})
+    .then(function(){$("mText").value="";$("mSub").value="";preview();flash("mStatus","Back to the default after-school screen.",true);})
     .catch(function(e){flash("mStatus",explain(e),false);}).then(function(){busy(b,false);});
 });
 $("refresh").addEventListener("click",function(){load().catch(function(e){flash("aStatus",explain(e),false);});});
@@ -295,7 +298,7 @@ function start(){
   $("signin").classList.add("hidden");$("app").classList.remove("hidden");preview();
   load().then(function(){
     var a=current.alert;if(a){$("aTitle").value=a.title||"";$("aMsg").value=a.message||"";var c=document.getElementById("c-"+(a.color||"red"));if(c)c.checked=true;}
-    var m=current.afterSchool;if(m&&m.text){$("mText").value=m.text;(m.date?$("w-today"):$("w-every")).checked=true;}
+    var m=current.afterSchool;if(m&&(m.text||m.sub)){$("mText").value=m.text||"";$("mSub").value=m.sub||"";(m.date?$("w-today"):$("w-every")).checked=true;}
     preview();
   }).catch(function(e){flash("aStatus",explain(e),false);});
 }
