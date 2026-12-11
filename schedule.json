@@ -354,6 +354,26 @@
      "label": "1st Period"
     }
    ]
+  },
+  "2026-12-18": {
+   "name": "Half Day: CSAS Connect",
+   "blocks": [
+    {
+     "s": "9:00",
+     "e": "9:20",
+     "label": "Homeroom"
+    },
+    {
+     "s": "9:25",
+     "e": "12:25",
+     "label": "CSAS Connect"
+    },
+    {
+     "s": "12:25",
+     "e": "12:30",
+     "label": "Homeroom"
+    }
+   ]
   }
  }
 }
