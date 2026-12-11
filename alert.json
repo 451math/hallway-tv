@@ -1,4 +1,8 @@
 {
   "alert": null,
-  "afterSchool": null
+  "afterSchool": {
+    "text": "Come back for Coffeehouse TONIGHT. Time: 5-8pm",
+    "sub": "Have a good weekend!",
+    "date": "2026-12-11"
+  }
 }
