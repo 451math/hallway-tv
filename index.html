@@ -423,7 +423,7 @@ setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&si
 /* ---------- preview controls (only when shown inside another page, never on the TV) ---------- */
 var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
 if(framed&&q.tv!="1"){
-  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Mon 9:46 slide","2026-12-07","9:46:05"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Night 9 PM","2026-12-07","21:00:00"],["Saturday","2026-12-12","11:00:00"]];
+  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Wed 9:46 slide","2026-12-16","9:46:05"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Night 9 PM","2026-12-07","21:00:00"],["Saturday","2026-12-12","11:00:00"]];
   var bar=document.createElement("div");bar.id="demo";bar.innerHTML='<span>Preview:</span>'+presets.map(function(p,i){return '<button data-i="'+i+'"'+(i==0?' class="on"':'')+'>'+p[0]+'</button>';}).join("");
   document.body.appendChild(bar);
   bar.addEventListener("click",function(ev){var btn=ev.target.closest("button");if(!btn)return;var p=presets[+btn.getAttribute("data-i")];setSim(p[1],p[2]);
