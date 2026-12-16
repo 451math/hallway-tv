@@ -63,6 +63,20 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
 .hidden{display:none!important}
 ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:4px 0}
 a{color:var(--accent)}
+input[type=date]{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+.slist{display:grid;gap:12px;margin-top:4px}
+.sitem{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px}
+.sitem img{width:160px;aspect-ratio:16/9;object-fit:contain;background:var(--tv);border-radius:8px;display:block}
+.sitem .nm{font-weight:700;overflow-wrap:anywhere}
+.sitem .dates{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px;color:var(--soft)}
+.sitem .row{margin-top:10px}
+.sitem .btn{padding:7px 12px;font-size:14px}
+.sitem.off img{opacity:.4}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--soft)}
+.drop:hover{border-color:var(--accent)}
+.drop img{max-width:100%;max-height:200px;border-radius:8px;display:block;margin:0 auto 8px}
+#sFile{position:absolute;opacity:0;width:1px;height:1px}
+@media (max-width:520px){.sitem{grid-template-columns:1fr}.sitem img{width:100%}}
 footer{color:var(--soft);font-size:14px;text-align:center}
 footer button{font:inherit;color:var(--accent);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
 </style>
@@ -71,7 +85,7 @@ footer button{font:inherit;color:var(--accent);background:none;border:0;text-dec
 <div class="wrap">
   <header>
     <svg id="logoSvg" viewBox="0 0 10 10" aria-hidden="true"></svg>
-    <div><h1>Hallway TV control</h1><p>Alerts and the after-school message. Changes reach the TVs in about 2 minutes.</p></div>
+    <div><h1>Hallway TV control</h1><p>Alerts, slides and the after-school message. Changes reach the TVs in about 2 minutes.</p></div>
   </header>
 
   <section id="signin" class="hidden">
@@ -94,6 +108,7 @@ footer button{font:inherit;color:var(--accent);background:none;border:0;text-dec
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">On the TVs</h2><button class="btn ghost" id="refresh" style="padding:6px 12px">Refresh</button></div>
       <div class="status" style="margin-top:12px">
         <div><b>Alert:</b> <span id="stAlert">…</span></div>
+        <div><b>Slides:</b> <span id="stSlides">…</span></div>
         <div><b>After school:</b> <span id="stAfter">…</span></div>
       </div>
     </section>
@@ -134,6 +149,23 @@ footer button{font:inherit;color:var(--accent);background:none;border:0;text-dec
         <button class="btn danger hidden" id="aClear">Clear alert</button>
       </div>
       <div class="msgline" id="aStatus"></div>
+    </section>
+
+    <section>
+      <h2>Slides</h2>
+      <p class="hint" style="margin-top:-6px">Shown during passing periods: the first slide appears 30 seconds in, then slides and the countdown take turns every 15 seconds until the final minute. Skipped when middle and high school passing times differ. Several slides take turns. Wide (16:9) images fill the screen best.</p>
+      <div class="slist" id="sList"></div>
+      <h2 style="margin-top:18px;font-size:16px">Add a slide</h2>
+      <input id="sFile" type="file" accept="image/*">
+      <label class="drop" for="sFile" id="sDrop"><span id="sDropTxt">Choose an image (JPG or PNG)</span></label>
+      <label class="f" for="sName">Name <span style="font-weight:400;color:var(--soft)">(for this list only)</span></label>
+      <input id="sName" type="text" maxlength="80" placeholder="Earth Q2 House winner">
+      <div class="row" style="margin-top:14px;gap:14px">
+        <div><label class="f" for="sFrom" style="margin-top:0">Show from</label><input id="sFrom" type="date"></div>
+        <div><label class="f" for="sUntil" style="margin-top:0">Until <span style="font-weight:400;color:var(--soft)">(optional)</span></label><input id="sUntil" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="sAdd">Add slide</button></div>
+      <div class="msgline" id="sStatus"></div>
     </section>
 
     <section>
@@ -190,8 +222,9 @@ function localInput(d){return stamp(d).replace(" ","T");}
 /* GitHub file read/write */
 function b64dec(s){var bin=atob(s.replace(/\n/g,""));var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
 function b64enc(s){var u=new TextEncoder().encode(s),bin="";for(var i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);return btoa(bin);}
-function gh(method,body){
-  return fetch(API+(method=="GET"?"?ref="+BRANCH+"&t="+Date.now():""),{method:method,cache:"no-store",headers:{"Authorization":"Bearer "+getKey(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:body?JSON.stringify(body):undefined})
+function gh(method,body){return ghAt(API,method,body);}
+function ghAt(url,method,body){
+  return fetch(url+(method=="GET"?"?ref="+BRANCH+"&t="+Date.now():""),{method:method,cache:"no-store",headers:{"Authorization":"Bearer "+getKey(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:body?JSON.stringify(body):undefined})
     .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.message||("HTTP "+r.status));e.status=r.status;throw e;}return j;});});
 }
 var current={alert:null,afterSchool:null};
@@ -290,7 +323,98 @@ $("mClear").addEventListener("click",function(){
     .then(function(){$("mText").value="";$("mSub").value="";preview();flash("mStatus","Back to the default after-school screen.",true);})
     .catch(function(e){flash("mStatus",explain(e),false);}).then(function(){busy(b,false);});
 });
-$("refresh").addEventListener("click",function(){load().catch(function(e){flash("aStatus",explain(e),false);});});
+$("refresh").addEventListener("click",function(){load().catch(function(e){flash("aStatus",explain(e),false);});loadSlides().catch(function(){});});
+
+/* ---------- slides (slides.json + image files in slides/) ---------- */
+var BASE="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/";
+var slides=[],thumbs={},pick=null;
+function loadSlides(){
+  return ghAt(BASE+"slides.json","GET").then(function(j){var d={};try{d=JSON.parse(b64dec(j.content))||{};}catch(e){}slides=d.slides||[];renderSlides();return j.sha;})
+    .catch(function(e){if(e.status==404){slides=[];renderSlides();return null;}throw e;});
+}
+function saveSlides(change,message,tries){
+  tries=tries||0;
+  return loadSlides().then(function(sha){
+    var next=JSON.parse(JSON.stringify(slides));change(next);
+    var body={message:message,content:b64enc(JSON.stringify({slides:next},null,2)+"\n"),branch:BRANCH};if(sha)body.sha=sha;
+    return ghAt(BASE+"slides.json","PUT",body).then(function(){slides=next;renderSlides();});
+  }).catch(function(e){if((e.status==409||e.status==422)&&tries<2)return saveSlides(change,message,tries+1);throw e;});
+}
+function slideState(s){
+  var k=dayKey(new Date());
+  if(s.on===false)return ["Off",""];
+  if(s.until&&s.until<k)return ["Ended",""];
+  if(s.from&&s.from>k)return ["Starts "+s.from,"sched"];
+  return ["Showing","on"];
+}
+function renderSlides(){
+  var live=slides.filter(function(s){return slideState(s)[0]=="Showing";}).length;
+  $("stSlides").innerHTML=slides.length?'<span class="pill'+(live?" on":"")+'">'+live+' showing</span>'+(slides.length>live?' <span style="color:var(--soft)">('+(slides.length-live)+' off, scheduled or ended)</span>':''):'<span class="pill">None</span>';
+  $("sList").innerHTML=slides.length?slides.map(function(s,i){
+    var st=slideState(s);
+    return '<div class="sitem'+(s.on===false?' off':'')+'"><img src="'+esc(thumbs[s.file]||("./"+s.file))+'" alt=""><div>'
+      +'<div class="nm">'+esc(s.name||s.file.split("/").pop())+' <span class="pill '+st[1]+'">'+esc(st[0])+'</span></div>'
+      +'<div class="dates">From <input type="date" data-i="'+i+'" data-f="from" value="'+esc(s.from||"")+'"> until <input type="date" data-i="'+i+'" data-f="until" value="'+esc(s.until||"")+'"></div>'
+      +'<div class="row"><button class="btn ghost" data-act="dates" data-i="'+i+'">Save dates</button><button class="btn ghost" data-act="toggle" data-i="'+i+'">'+(s.on===false?"Turn on":"Turn off")+'</button><button class="btn danger" data-act="remove" data-i="'+i+'">Remove</button></div>'
+      +'</div></div>';
+  }).join(""):'<p class="hint" style="margin:0">No slides yet.</p>';
+}
+$("sList").addEventListener("click",function(ev){
+  var btn=ev.target.closest("button[data-act]");if(!btn)return;
+  var i=+btn.getAttribute("data-i"),s=slides[i];if(!s)return;var file=s.file,act=btn.getAttribute("data-act"),label=s.name||file;
+  function find(list){for(var j=0;j<list.length;j++)if(list[j].file==file)return j;return -1;}
+  btn.disabled=true;flash("sStatus","Saving…",true);var p;
+  if(act=="toggle"){var on=s.on===false;
+    p=saveSlides(function(n){var j=find(n);if(j>=0)n[j].on=on;},(on?"Turn on slide: ":"Turn off slide: ")+label)
+      .then(function(){flash("sStatus",on?"Turned on. It joins the rotation within about 2 minutes.":"Turned off. It leaves the rotation within about 2 minutes.",true);});}
+  else if(act=="dates"){
+    var f=document.querySelector('#sList input[data-i="'+i+'"][data-f=from]').value,u=document.querySelector('#sList input[data-i="'+i+'"][data-f=until]').value;
+    if(f&&u&&u<f){flash("sStatus","The end date has to be on or after the start date.",false);btn.disabled=false;return;}
+    p=saveSlides(function(n){var j=find(n);if(j>=0){n[j].from=f;n[j].until=u;}},"Slide dates: "+label)
+      .then(function(){flash("sStatus","Dates saved.",true);});}
+  else if(act=="remove"){
+    if(!confirm("Remove “"+label+"” from the TVs?")){btn.disabled=false;flash("sStatus","",true);return;}
+    p=saveSlides(function(n){var j=find(n);if(j>=0)n.splice(j,1);},"Remove slide: "+label)
+      .then(function(){
+        // also delete the image file; if that fails the slide is still off the TVs
+        return ghAt(BASE+file,"GET").then(function(j){return ghAt(BASE+file,"DELETE",{message:"Delete slide image: "+label,sha:j.sha,branch:BRANCH});}).catch(function(){});
+      }).then(function(){flash("sStatus","Removed. It leaves the TVs within about 2 minutes.",true);});}
+  p.catch(function(e){flash("sStatus",explain(e),false);renderSlides();});
+});
+/* image picked: shrink to fit 1920x1080 and turn into a JPG so the TVs load it quickly */
+$("sFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];pick=null;if(!f)return;
+  if(!/^image\//.test(f.type)){flash("sStatus","That file isn't an image.",false);return;}
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var sc=Math.min(1,1920/im.naturalWidth,1080/im.naturalHeight),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+    var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+    var data=c.toDataURL("image/jpeg",0.9);URL.revokeObjectURL(url);
+    pick={data:data,w:w,h:h,name:f.name.replace(/\.[^.]+$/,"")};
+    $("sDrop").innerHTML='<img src="'+data+'" alt=""><span>'+esc(f.name)+' · '+w+'×'+h+(w<1280?' · small image, may look soft on the TV':'')+' · tap to choose another</span>';
+    if(!$("sName").value.trim())$("sName").value=pick.name;
+    flash("sStatus","",true);
+  };
+  im.onerror=function(){flash("sStatus","Couldn't read that image. Try a JPG or PNG.",false);};
+  im.src=url;
+});
+$("sAdd").addEventListener("click",function(){
+  if(!pick){flash("sStatus","Choose an image first.",false);return;}
+  var name=$("sName").value.trim()||pick.name,from=$("sFrom").value,until=$("sUntil").value;
+  if(from&&until&&until<from){flash("sStatus","The end date has to be on or after the start date.",false);return;}
+  var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"slide";
+  var file="slides/"+slug+"-"+Date.now().toString(36)+".jpg",entry={file:file,name:name,on:true,from:from,until:until};
+  var b=this;b.disabled=true;flash("sStatus","Uploading…",true);
+  ghAt(BASE+file,"PUT",{message:"Add slide image: "+name,content:pick.data.split(",")[1],branch:BRANCH})
+    .then(function(){thumbs[file]=pick.data;return saveSlides(function(n){n.push(entry);},"Add slide: "+name);})
+    .then(function(){
+      flash("sStatus","Added. It joins the passing-period rotation"+(from&&from>dayKey(new Date())?" on "+from:"")+" within about 2 minutes.",true);
+      pick=null;$("sFile").value="";$("sName").value="";$("sUntil").value="";$("sFrom").value=dayKey(new Date());
+      $("sDrop").innerHTML='<span id="sDropTxt">Choose an image (JPG or PNG)</span>';
+    })
+    .catch(function(e){flash("sStatus",explain(e),false);}).then(function(){b.disabled=false;});
+});
+$("sFrom").value=dayKey(new Date());
 
 /* sign in */
 function start(){
@@ -301,6 +425,7 @@ function start(){
     var m=current.afterSchool;if(m&&(m.text||m.sub)){$("mText").value=m.text||"";$("mSub").value=m.sub||"";(m.date?$("w-today"):$("w-every")).checked=true;}
     preview();
   }).catch(function(e){flash("aStatus",explain(e),false);});
+  loadSlides().catch(function(e){flash("sStatus",explain(e),false);});
 }
 $("keySave").addEventListener("click",function(){
   var k=$("keyIn").value.trim();if(!k){flash("keyMsg","Paste the key first.",false);return;}

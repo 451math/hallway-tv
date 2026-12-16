@@ -39,6 +39,14 @@ main{flex:1;display:flex;gap:1.8rem;padding-top:1.6rem;min-height:0}
 .sub{font-size:2rem;margin-top:.8rem}
 main.splitmode aside{display:none}
 main.alertmode aside{display:none}
+/* slides: shown during passing periods, with a slim countdown bar underneath */
+main.slidemode aside{display:none}
+.slide{flex:1;display:flex;flex-direction:column;border-radius:1.4rem;overflow:hidden;background:var(--panel);min-height:0;animation:slidein .5s ease}
+.simg{flex:1;min-height:0;position:relative}
+.simg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.sbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:1rem 2.4rem;background:var(--pass);color:var(--passink);font-size:3.2rem;font-weight:700;line-height:1.1;white-space:nowrap}
+.sbar .scount{font-size:4rem}
+@keyframes slidein{from{opacity:0}to{opacity:1}}
 .alert{flex:1;border-radius:1.6rem;padding:3rem 3.6rem;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;font-size:calc(1rem * var(--fit,1))}
 .alert.red{background:#e3262e;color:#fff}
 .alert.yellow{background:#ffcb1f;color:#14183a}
@@ -127,6 +135,13 @@ var CHECK_EVERY = 60*1000;   // TVs re-check schedule.json and alert.json this o
 // and all day on weekends and days with no classes. Alerts still show at night.
 var NIGHT_START = "17:00";      // 24-hour time (5:00 PM)
 var NIGHT_END_BEFORE = 60;      // minutes before the first bell that the normal screen returns
+// slides.json: pictures shown during passing periods (managed from admin.html).
+// {"slides":[{"file":"slides/x.jpg","name":"...","on":true,"from":"2026-12-16","until":"2026-12-23"}]}
+// from/until are optional dates (inclusive). Slides take turns with the countdown:
+// first slide SLIDE_START seconds into passing, then SLIDE_SECS slide / SLIDE_SECS countdown,
+// stopping when SLIDE_STOP seconds are left (the red final minute). Skipped when MS and HS passing times differ.
+var SLIDES_URL = "slides.json";
+var SLIDE_START = 30, SLIDE_SECS = 15, SLIDE_STOP = 60;
 
 /* ---------- BUILT-IN NORMAL SCHEDULES (CSAS 26-27 Official Bell Schedule) ---------- */
 function b(s,e,l){return {s:s,e:e,label:l};}
@@ -146,6 +161,7 @@ var q = {};
 location.search.replace(/^\?/,"").split("&").forEach(function(p){if(!p)return;var kv=p.split("=");q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "));});
 if (q.data) DATA_URL = q.data;
 if (q.alertdata) ALERT_URL = q.alertdata;
+if (q.slidedata) SLIDES_URL = q.slidedata;
 var offsetMs = (parseFloat(q.offset)||0)*1000;   // ?offset=-12 nudges the clock to match the bells
 var simBase = null, realStart = 0;
 function setSim(dateStr,timeStr){
@@ -207,6 +223,45 @@ function showAlert(a){
   var box=st.firstChild,f=1;box.style.setProperty("--fit",f);
   while(f>0.35&&box.scrollHeight>box.clientHeight+1){f-=0.05;box.style.setProperty("--fit",f);}
 }
+/* ---------- slides.json ---------- */
+var SLIDES=[],imgOK={},imgs={};
+try{SLIDES=JSON.parse(store("bellboard-slides")||"[]")||[];}catch(e){SLIDES=[];}
+function preload(){SLIDES.forEach(function(s){var f=s&&s.file;if(!f||imgs[f])return;var im=new Image();imgs[f]=im;im.onload=function(){imgOK[f]=true;};im.onerror=function(){delete imgs[f];};im.src=f;});}
+preload();
+function loadSlides(){
+  if(!SLIDES_URL)return;
+  var x=new XMLHttpRequest();
+  x.open("GET",SLIDES_URL+(SLIDES_URL.indexOf("?")<0?"?":"&")+"t="+Date.now());
+  x.onload=function(){
+    if(x.status==200){try{var j=JSON.parse(x.responseText);SLIDES=(j&&j.slides)||[];}catch(e){return;}}
+    else if(x.status==404)SLIDES=[]; else return;
+    store("bellboard-slides",JSON.stringify(SLIDES));preload();
+  };
+  x.send();
+}
+function activeSlides(d){
+  var k=key(d);
+  return SLIDES.filter(function(s){return s&&s.file&&s.on!==false&&imgOK[s.file]&&(!s.from||s.from<=k)&&(!s.until||s.until>=k);});
+}
+// which slide (if any) to show right now during this passing period
+function slideFor(st,d){
+  if(st.kind!="pass"||st.since==null||st.left<=SLIDE_STOP)return null;
+  var x=st.since-SLIDE_START;if(x<0)return null;
+  var seg=Math.floor(x/SLIDE_SECS);if(seg%2)return null;
+  var list=activeSlides(d);if(!list.length)return null;
+  return list[Math.floor(seg/2)%list.length];
+}
+var lastSlideKey="";
+function showSlide(sl,st){
+  var el=document.getElementById("status");
+  document.querySelector("main").className="slidemode";el.className="";
+  var k=sl.file+"|"+st.item.label;
+  if(k!=lastSlideKey){
+    lastSlideKey=k;
+    el.innerHTML='<div class="slide"><div class="simg"><img src="'+esc(sl.file)+'" alt="'+esc(sl.name||"")+'"></div><div class="sbar"><span>Head to '+esc(st.item.label)+'</span><span class="scount"></span></div></div>';
+  }
+  el.querySelector(".scount").textContent=mmss(st.left);
+}
 function loadData(){
   if(!DATA_URL)return;
   var x=new XMLHttpRequest();
@@ -233,7 +288,7 @@ function state(items,t){
   if(!items.length)return {kind:"none"};
   for(var i=0;i<items.length;i++){var s=mins(items[i].s),e=mins(items[i].e);
     if(t>=s&&t<e)return {kind:"class",item:items[i],left:(e-t)*60,next:items[i+1]};
-    if(t<s)return {kind:i==0?"before":"pass",item:items[i],left:(s-t)*60};}
+    if(t<s)return {kind:i==0?"before":"pass",item:items[i],left:(s-t)*60,since:i?(t-mins(items[i-1].e))*60:null};}
   return {kind:"after"};
 }
 /* next school day: first later date with blocks (built-in or schedule.json), up to 60 days out */
@@ -329,7 +384,7 @@ function tick(){
   NEXT=after?nextSchoolDay(d):null;
   document.getElementById("schedName").textContent=td.name;
   var al=activeAlert(d);
-  if(al){setNight(false,d);showAlert(al);return;}
+  if(al){setNight(false,d);lastSlideKey="";showAlert(al);return;}
   if(lastAlertKey){lastAlertKey="";lastList="";}
   if(isNight(td,t)){setNight(true,d);return;}
   setNight(false,d);
@@ -338,8 +393,10 @@ function tick(){
   if(!td.blocks.length){st.className="";st.innerHTML='<div class="card quiet"><div class="msg">'+esc(td.note)+'</div></div>';}
   else{
     var ms=state(timeline(td.blocks,"MS"),t),hs=state(timeline(td.blocks,"HS"),t);
-    if(stateKey(ms)==stateKey(hs)){st.className="";st.innerHTML=card(ms,null,hs);}
-    else{st.className="split";mainEl.className="splitmode";st.innerHTML=card(ms,"MS")+card(hs,"HS");}
+    var sl=stateKey(ms)==stateKey(hs)?slideFor(ms,d):null;
+    if(sl)showSlide(sl,ms);
+    else if(stateKey(ms)==stateKey(hs)){lastSlideKey="";st.className="";st.innerHTML=card(ms,null,hs);}
+    else{lastSlideKey="";st.className="split";mainEl.className="splitmode";st.innerHTML=card(ms,"MS")+card(hs,"HS");}
   }
   // schedule rail: today's, or after the last bell the next school day's
   var railDay=NEXT?NEXT.td:td;
@@ -359,14 +416,14 @@ function tick(){
 
 /* ---------- loop, refresh, burn-in shift ---------- */
 tick();setInterval(tick,250);
-loadData();loadAlert();setInterval(function(){loadData();loadAlert();},CHECK_EVERY);
+loadData();loadAlert();loadSlides();setInterval(function(){loadData();loadAlert();loadSlides();},CHECK_EVERY);
 setInterval(function(){var x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);document.getElementById("stage").style.transform="translate("+x+"px,"+y+"px)";},120000);
 setInterval(function(){var d=new Date();if(d.getHours()==3&&d.getMinutes()<5&&simBase===null)location.reload();},5*60*1000);
 
 /* ---------- preview controls (only when shown inside another page, never on the TV) ---------- */
 var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
 if(framed&&q.tv!="1"){
-  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Night 9 PM","2026-12-07","21:00:00"],["Saturday","2026-12-12","11:00:00"]];
+  var presets=[["Live",null,null],["Mon 10:37 passing","2026-12-07","10:37:20"],["Mon 9:46 slide","2026-12-07","9:46:05"],["Fri 3:14 last minute","2026-12-11","15:14:15"],["Fri 12:52 lunch","2026-12-11","12:52:00"],["Tue 1:07 seminar/lunch","2026-12-08","13:07:30"],["Thu 2:00 class","2026-12-10","14:00:00"],["Before school","2026-12-07","8:41:00"],["Night 9 PM","2026-12-07","21:00:00"],["Saturday","2026-12-12","11:00:00"]];
   var bar=document.createElement("div");bar.id="demo";bar.innerHTML='<span>Preview:</span>'+presets.map(function(p,i){return '<button data-i="'+i+'"'+(i==0?' class="on"':'')+'>'+p[0]+'</button>';}).join("");
   document.body.appendChild(bar);
   bar.addEventListener("click",function(ev){var btn=ev.target.closest("button");if(!btn)return;var p=presets[+btn.getAttribute("data-i")];setSim(p[1],p[2]);
