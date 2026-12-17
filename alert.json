@@ -1,8 +1,8 @@
 {
   "alert": null,
   "afterSchool": {
-    "text": "Have a great evening, and stay warm!",
-    "sub": ".",
-    "date": "2026-12-16"
+    "text": "If we don't see you tomorrow, have a wonderful break!",
+    "noSub": true,
+    "date": "2026-12-17"
   }
 }
