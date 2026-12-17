@@ -1,5 +1,10 @@
 {
-  "alert": null,
+  "alert": {
+    "title": "Test Message",
+    "message": "1, 2, 3, ...",
+    "color": "green",
+    "start": "2026-12-17 14:20"
+  },
   "afterSchool": {
     "text": "If we don't see you tomorrow, have a wonderful break!",
     "noSub": true,
