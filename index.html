@@ -204,6 +204,8 @@ function when(s){if(!s)return null;var m=String(s).trim().match(/^(\d{4})-(\d{1,
 function afterField(d,f){var a=AFTER;if(!a||!a[f]||!String(a[f]).trim())return "";if(a.date&&a.date!=key(d))return "";return String(a[f]).trim();}
 function afterText(d){return afterField(d,"text");}
 function afterSub(d){return afterField(d,"sub");}
+// optional "noSub":true hides the bottom line entirely (same date rule)
+function afterNoSub(d){var a=AFTER;if(!a||a.noSub!==true)return false;if(a.date&&a.date!=key(d))return false;return true;}
 function activeAlert(d){
   var a=ALERT;if(!a||!(a.title||a.message))return null;
   var s=when(a.start),e=when(a.end),ms=d.getTime();
@@ -334,7 +336,7 @@ function card(st,who,other){
   }
   if(st.kind=="after"){
     var am=afterText(now()),sz=!am?"":am.length>260?" m4":am.length>160?" m3":am.length>80?" m2":"";
-    return '<div class="card quiet">'+tag+'<div class="msg'+sz+'">'+esc(am||"Classes are done for today")+'</div><div class="sub">'+esc(afterSub(now())||seeYou(NEXT))+'</div></div>';
+    return '<div class="card quiet">'+tag+'<div class="msg'+sz+'">'+esc(am||"Classes are done for today")+'</div>'+(afterNoSub(now())?'':'<div class="sub">'+esc(afterSub(now())||seeYou(NEXT))+'</div>')+'</div>';
   }
   return '<div class="card quiet"><div class="msg">No classes today</div></div>';
 }
