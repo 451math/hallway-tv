@@ -1,9 +1,5 @@
 {
-  "alert": {
-    "title": "DRILL: Code Blue",
-    "message": "Stay in your assigned location.",
-    "color": "red"
-  },
+  "alert": null,
   "afterSchool": {
     "text": "If we don't see you tomorrow, have a wonderful break!",
     "noSub": true,
